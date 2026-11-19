@@ -19,7 +19,7 @@ Huddle mode for [pi](https://github.com/badlogic/pi-mono). Safe exploration with
 - **Bash allowlist** — safe commands execute freely, destructive ones prompt first
 - **Three commands** — `/huddle` (primary), `/holup`, `/plan` all toggle the mode
 - **`Ctrl+H` shortcut**
-- **CLI flag** — `pi --plan` to start in huddle mode
+- **CLI flag** — `pi --huddle` to start in huddle mode
 - **Session persistence** — huddle state survives session resume
 
 ## Installation
@@ -46,7 +46,6 @@ Ctrl+H               # keyboard shortcut
 
 ```bash
 pi --huddle          # start pi directly in huddle mode
-pi --plan            # alias (backward compat)
 ```
 
 ### Workflow

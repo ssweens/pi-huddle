@@ -66,12 +66,6 @@ export default function huddleExtension(pi: ExtensionAPI): void {
 		default: false,
 	});
 
-	pi.registerFlag("plan", {
-		description: "Start in huddle mode (alias for --huddle)",
-		type: "boolean",
-		default: false,
-	});
-
 	function updateStatus(ctx: ExtensionContext): void {
 		if (huddleEnabled) {
 			ctx.ui.setStatus("huddle", ctx.ui.theme.fg("warning", "⏸ huddle"));
@@ -415,7 +409,7 @@ You can create a plan AND execute it. The user controls approval per-step via th
 
 	// Restore state on session start/resume
 	pi.on("session_start", async (_event, ctx) => {
-		if (pi.getFlag("huddle") === true || pi.getFlag("plan") === true) {
+		if (pi.getFlag("huddle") === true) {
 			huddleEnabled = true;
 		}
 

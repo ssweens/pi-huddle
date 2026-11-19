@@ -24,7 +24,6 @@ Huddle Mode is a safety feature that allows free read-only exploration while req
 | `/holup` | Toggle huddle mode on/off (alias) |
 | `/plan` | Toggle huddle mode on/off (alias) |
 | `--huddle` | CLI flag to start pi in huddle mode |
-| `--plan` | CLI flag alias (backward compat) |
 | `Ctrl+H` | Keyboard shortcut to toggle |
 
 ## Workflow
