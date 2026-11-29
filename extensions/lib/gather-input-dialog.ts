@@ -3,7 +3,17 @@
  */
 
 import type { Component, Focusable } from "@earendil-works/pi-tui";
-import { Input, Key, matchesKey, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import {
+	Input,
+	Key,
+	isKeyRelease,
+	isKeyRepeat,
+	matchesKey,
+	truncateToWidth,
+	wrapTextWithAnsi,
+	type OverlayHandle,
+	type TUI,
+} from "@earendil-works/pi-tui";
 
 // Inline block cursor: inverse-video character (used after typed text)
 const BLOCK_CURSOR = "\x1b[7m \x1b[27m";
@@ -28,6 +38,29 @@ export interface GatherInputResult {
 }
 
 export type GatherInputDialogResult = GatherInputResult | { chatMode: true } | null;
+
+export function bindQuestionOverlayToggle(tui: TUI, onHidden?: () => void): {
+	setHandle(handle: OverlayHandle): void;
+	dispose(): void;
+} {
+	let handle: OverlayHandle | undefined;
+	let announcedHidden = false;
+	const remove = tui.addInputListener((data) => {
+		if (!matchesKey(data, Key.alt("o"))) return undefined;
+		if (isKeyRepeat(data) || isKeyRelease(data)) return { consume: true };
+		if (!handle) return { consume: true };
+
+		const hidden = !handle.isHidden();
+		handle.setHidden(hidden);
+		if (hidden && !announcedHidden) {
+			announcedHidden = true;
+			onHidden?.();
+		}
+		tui.requestRender();
+		return { consume: true };
+	});
+	return { setHandle: (value) => { handle = value; }, dispose: remove };
+}
 
 const SUBMIT_VIEW = -1;
 
@@ -541,7 +574,7 @@ export class GatherInputDialog implements Component, Focusable {
 
 		lines.push("");
 		lines.push(truncateToWidth(
-			t.fg("dim", "Enter to select · Tab/↑↓ to navigate · Esc to cancel"),
+			t.fg("dim", "Enter to select · Tab/↑↓ to navigate · Alt+O hide · Esc to cancel"),
 			width,
 		));
 

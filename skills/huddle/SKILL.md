@@ -99,6 +99,7 @@ The `gather_input` tool is available in **both huddle mode and normal mode**. It
 - **Freeform field** — navigate to it and start typing immediately; `Enter` confirms the typed answer
 - **Chat about this** — last row on each question; returns a "discuss" signal to the agent
 - **Submit view** — recap of all answers with `● Question → Answer` format
+- **Alt+O** to hide the question and read the transcript; press Alt+O again to restore it
 - **Esc** to cancel at any time
 
 ### Example

@@ -16,7 +16,7 @@ import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { TextContent } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { GatherInputDialog, type GatherInputDialogResult, type QuestionDef } from "./lib/gather-input-dialog.js";
+import { bindQuestionOverlayToggle, GatherInputDialog, type GatherInputDialogResult, type QuestionDef } from "./lib/gather-input-dialog.js";
 import { PermissionDialog, type PermissionDialogResult } from "./lib/permission-dialog.js";
 import { isSafeCommand } from "./lib/utils.js";
 
@@ -237,10 +237,14 @@ Do not use this tool to request plan approval; in huddle mode the user approves 
 		execute: async (_toolCallId, params, _signal, _onUpdate, ctx) => {
 			const { questions, metadata } = params;
 
+			let toggle: ReturnType<typeof bindQuestionOverlayToggle> | undefined;
 			const customResult = await ctx.ui.custom<GatherInputDialogResult | undefined>(
 				(tui, theme, _kb, done) => {
 					const dialog = new GatherInputDialog(questions, theme);
 					dialog.onDone = (r) => done(r);
+					toggle = bindQuestionOverlayToggle(tui, () =>
+						ctx.ui.notify("Question hidden; press Alt+O to show it again.", "info"),
+					);
 					return {
 						get focused() { return dialog.focused; },
 						set focused(v: boolean) { dialog.focused = v; },
@@ -250,8 +254,10 @@ Do not use this tool to request plan approval; in huddle mode the user approves 
 							dialog.handleInput(data);
 							tui.requestRender();
 						},
+						dispose: () => toggle?.dispose(),
 					};
 				},
+				{ overlay: true, onHandle: (handle) => toggle?.setHandle(handle) },
 			);
 			const result = customResult !== undefined ? customResult : await gatherInputRpcFallback(ctx, questions);
 

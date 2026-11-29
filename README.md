@@ -81,7 +81,7 @@ Which auth approach should I use?
   ────────────────────────────────────────
   6. Chat about this
 
-Enter to select · Tab/↑↓ to navigate · Esc to cancel
+Enter to select · Tab/↑↓ to navigate · Alt+O hide/show · Esc to cancel
 ```
 
 - **Tab bar** — `←`/`→` or `Tab`/`Shift+Tab` to navigate between questions and Submit
@@ -89,6 +89,7 @@ Enter to select · Tab/↑↓ to navigate · Esc to cancel
 - **Freeform** — navigate to row 5, start typing immediately; `Enter` to confirm
 - **Chat about this** — tells the agent the user wants to discuss before deciding
 - **Submit view** — recap of all answers before final submission
+- **Alt+O** — hide the question to read the transcript; press again to restore it
 - **`multiSelect: true`** — `Space` or `Enter` to toggle, multiple selections allowed
 
 ### Tool Call Example
