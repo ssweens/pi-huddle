@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 ### Added
 - Added RPC-safe fallbacks for `gather_input` and huddle permission prompts. Rich `ctx.ui.custom()` dialogs remain unchanged in the pi TUI, while RPC hosts such as Minars can now answer via supported `select` and `input` dialogs instead of receiving an immediate cancelled result.
 
+### Fixed
+- `gather_input` is drawn inline at the bottom of the chat again, not as a floating centered overlay. Alt+O still hides it: the dialog collapses to one line and the same key restores it with its answers.
+
 ### Removed
 - Removed the `--plan` startup flag alias; use `--huddle` to start in huddle mode. The `/plan` toggle command remains available.
 

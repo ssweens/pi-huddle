@@ -11,8 +11,6 @@ import {
 	matchesKey,
 	truncateToWidth,
 	wrapTextWithAnsi,
-	type OverlayHandle,
-	type TUI,
 } from "@earendil-works/pi-tui";
 
 // Inline block cursor: inverse-video character (used after typed text)
@@ -39,35 +37,14 @@ export interface GatherInputResult {
 
 export type GatherInputDialogResult = GatherInputResult | { chatMode: true } | null;
 
-export function bindQuestionOverlayToggle(tui: TUI, onHidden?: () => void): {
-	setHandle(handle: OverlayHandle): void;
-	dispose(): void;
-} {
-	let handle: OverlayHandle | undefined;
-	let announcedHidden = false;
-	const remove = tui.addInputListener((data) => {
-		if (!matchesKey(data, Key.alt("o"))) return undefined;
-		if (isKeyRepeat(data) || isKeyRelease(data)) return { consume: true };
-		if (!handle) return { consume: true };
-
-		const hidden = !handle.isHidden();
-		handle.setHidden(hidden);
-		if (hidden && !announcedHidden) {
-			announcedHidden = true;
-			onHidden?.();
-		}
-		tui.requestRender();
-		return { consume: true };
-	});
-	return { setHandle: (value) => { handle = value; }, dispose: remove };
-}
-
 const SUBMIT_VIEW = -1;
 
 export class GatherInputDialog implements Component, Focusable {
 	private questions: QuestionDef[];
 	private theme: Theme;
 
+	/** Alt+O: the dialog draws as one line, so the transcript above it can be read. Answers are kept. */
+	private collapsed = false;
 	private currentQ = 0;
 	private selectedIdx = 0;
 	private submitIdx = 0;
@@ -280,6 +257,11 @@ export class GatherInputDialog implements Component, Focusable {
 	// ── Input handling ────────────────────────────────────────────
 
 	handleInput(data: string): void {
+		if (matchesKey(data, Key.alt("o"))) {
+			if (!isKeyRepeat(data) && !isKeyRelease(data)) this.collapsed = !this.collapsed;
+			return;
+		}
+		if (this.collapsed) return;
 		if (this.currentQ === SUBMIT_VIEW) {
 			if (matchesKey(data, Key.up))                                 this.submitIdx = Math.max(0, this.submitIdx - 1);
 			else if (matchesKey(data, Key.down))                          this.submitIdx = Math.min(1, this.submitIdx + 1);
@@ -354,6 +336,10 @@ export class GatherInputDialog implements Component, Focusable {
 
 	render(width: number): string[] {
 		const t = this.theme;
+		if (this.collapsed) {
+			const n = this.questions.length;
+			return [truncateToWidth(t.fg("dim", `${n} question${n === 1 ? "" : "s"} hidden · Alt+O to show`), width)];
+		}
 		const lines: string[] = [];
 
 		// ── Tab bar ──────────────────────────────────────────────
